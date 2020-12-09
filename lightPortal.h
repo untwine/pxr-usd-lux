@@ -28,7 +28,7 @@
 
 #include "pxr/pxr.h"
 #include "pxr/usd/usdLux/api.h"
-#include "pxr/usd/usdGeom/xformable.h"
+#include "pxr/usd/usdLux/portalLight.h"
 #include "pxr/usd/usd/prim.h"
 #include "pxr/usd/usd/stage.h"
 
@@ -51,11 +51,15 @@ class SdfAssetPath;
 
 /// \class UsdLuxLightPortal
 ///
+/// 
+/// \deprecated This remains for backward compatability for now but is 
+/// identical to PortalLight which should be used instead.
+/// 
 /// A rectangular portal in the local XY plane that guides sampling
 /// of a dome light.  Transmits light in the -Z direction.
 /// The rectangle is 1 unit in length.
 ///
-class UsdLuxLightPortal : public UsdGeomXformable
+class UsdLuxLightPortal : public UsdLuxPortalLight
 {
 public:
     /// Compile time constant representing what kind of schema this class is.
@@ -73,7 +77,7 @@ public:
     /// for a \em valid \p prim, but will not immediately throw an error for
     /// an invalid \p prim
     explicit UsdLuxLightPortal(const UsdPrim& prim=UsdPrim())
-        : UsdGeomXformable(prim)
+        : UsdLuxPortalLight(prim)
     {
     }
 
@@ -81,7 +85,7 @@ public:
     /// Should be preferred over UsdLuxLightPortal(schemaObj.GetPrim()),
     /// as it preserves SchemaBase state.
     explicit UsdLuxLightPortal(const UsdSchemaBase& schemaObj)
-        : UsdGeomXformable(schemaObj)
+        : UsdLuxPortalLight(schemaObj)
     {
     }
 
