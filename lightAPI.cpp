@@ -21,9 +21,10 @@
 // KIND, either express or implied. See the Apache License for the specific
 // language governing permissions and limitations under the Apache License.
 //
-#include "pxr/usd/usdLux/light.h"
+#include "pxr/usd/usdLux/lightAPI.h"
 #include "pxr/usd/usd/schemaRegistry.h"
 #include "pxr/usd/usd/typed.h"
+#include "pxr/usd/usd/tokens.h"
 
 #include "pxr/usd/sdf/types.h"
 #include "pxr/usd/sdf/assetPath.h"
@@ -33,45 +34,68 @@ PXR_NAMESPACE_OPEN_SCOPE
 // Register the schema with the TfType system.
 TF_REGISTRY_FUNCTION(TfType)
 {
-    TfType::Define<UsdLuxLight,
-        TfType::Bases< UsdGeomXformable > >();
+    TfType::Define<UsdLuxLightAPI,
+        TfType::Bases< UsdAPISchemaBase > >();
     
 }
 
+TF_DEFINE_PRIVATE_TOKENS(
+    _schemaTokens,
+    (LightAPI)
+);
+
 /* virtual */
-UsdLuxLight::~UsdLuxLight()
+UsdLuxLightAPI::~UsdLuxLightAPI()
 {
 }
 
 /* static */
-UsdLuxLight
-UsdLuxLight::Get(const UsdStagePtr &stage, const SdfPath &path)
+UsdLuxLightAPI
+UsdLuxLightAPI::Get(const UsdStagePtr &stage, const SdfPath &path)
 {
     if (!stage) {
         TF_CODING_ERROR("Invalid stage");
-        return UsdLuxLight();
+        return UsdLuxLightAPI();
     }
-    return UsdLuxLight(stage->GetPrimAtPath(path));
+    return UsdLuxLightAPI(stage->GetPrimAtPath(path));
 }
 
 
 /* virtual */
-UsdSchemaKind UsdLuxLight::_GetSchemaKind() const
+UsdSchemaKind UsdLuxLightAPI::_GetSchemaKind() const
 {
-    return UsdLuxLight::schemaKind;
+    return UsdLuxLightAPI::schemaKind;
+}
+
+/* static */
+bool
+UsdLuxLightAPI::CanApply(
+    const UsdPrim &prim, std::string *whyNot)
+{
+    return prim.CanApplyAPI<UsdLuxLightAPI>(whyNot);
+}
+
+/* static */
+UsdLuxLightAPI
+UsdLuxLightAPI::Apply(const UsdPrim &prim)
+{
+    if (prim.ApplyAPI<UsdLuxLightAPI>()) {
+        return UsdLuxLightAPI(prim);
+    }
+    return UsdLuxLightAPI();
 }
 
 /* static */
 const TfType &
-UsdLuxLight::_GetStaticTfType()
+UsdLuxLightAPI::_GetStaticTfType()
 {
-    static TfType tfType = TfType::Find<UsdLuxLight>();
+    static TfType tfType = TfType::Find<UsdLuxLightAPI>();
     return tfType;
 }
 
 /* static */
 bool 
-UsdLuxLight::_IsTypedSchema()
+UsdLuxLightAPI::_IsTypedSchema()
 {
     static bool isTyped = _GetStaticTfType().IsA<UsdTyped>();
     return isTyped;
@@ -79,19 +103,53 @@ UsdLuxLight::_IsTypedSchema()
 
 /* virtual */
 const TfType &
-UsdLuxLight::_GetTfType() const
+UsdLuxLightAPI::_GetTfType() const
 {
     return _GetStaticTfType();
 }
 
 UsdAttribute
-UsdLuxLight::GetIntensityAttr() const
+UsdLuxLightAPI::GetShaderIdAttr() const
+{
+    return GetPrim().GetAttribute(UsdLuxTokens->lightShaderId);
+}
+
+UsdAttribute
+UsdLuxLightAPI::CreateShaderIdAttr(VtValue const &defaultValue, bool writeSparsely) const
+{
+    return UsdSchemaBase::_CreateAttr(UsdLuxTokens->lightShaderId,
+                       SdfValueTypeNames->Token,
+                       /* custom = */ false,
+                       SdfVariabilityUniform,
+                       defaultValue,
+                       writeSparsely);
+}
+
+UsdAttribute
+UsdLuxLightAPI::GetMaterialSyncModeAttr() const
+{
+    return GetPrim().GetAttribute(UsdLuxTokens->lightMaterialSyncMode);
+}
+
+UsdAttribute
+UsdLuxLightAPI::CreateMaterialSyncModeAttr(VtValue const &defaultValue, bool writeSparsely) const
+{
+    return UsdSchemaBase::_CreateAttr(UsdLuxTokens->lightMaterialSyncMode,
+                       SdfValueTypeNames->Token,
+                       /* custom = */ false,
+                       SdfVariabilityUniform,
+                       defaultValue,
+                       writeSparsely);
+}
+
+UsdAttribute
+UsdLuxLightAPI::GetIntensityAttr() const
 {
     return GetPrim().GetAttribute(UsdLuxTokens->inputsIntensity);
 }
 
 UsdAttribute
-UsdLuxLight::CreateIntensityAttr(VtValue const &defaultValue, bool writeSparsely) const
+UsdLuxLightAPI::CreateIntensityAttr(VtValue const &defaultValue, bool writeSparsely) const
 {
     return UsdSchemaBase::_CreateAttr(UsdLuxTokens->inputsIntensity,
                        SdfValueTypeNames->Float,
@@ -102,13 +160,13 @@ UsdLuxLight::CreateIntensityAttr(VtValue const &defaultValue, bool writeSparsely
 }
 
 UsdAttribute
-UsdLuxLight::GetExposureAttr() const
+UsdLuxLightAPI::GetExposureAttr() const
 {
     return GetPrim().GetAttribute(UsdLuxTokens->inputsExposure);
 }
 
 UsdAttribute
-UsdLuxLight::CreateExposureAttr(VtValue const &defaultValue, bool writeSparsely) const
+UsdLuxLightAPI::CreateExposureAttr(VtValue const &defaultValue, bool writeSparsely) const
 {
     return UsdSchemaBase::_CreateAttr(UsdLuxTokens->inputsExposure,
                        SdfValueTypeNames->Float,
@@ -119,13 +177,13 @@ UsdLuxLight::CreateExposureAttr(VtValue const &defaultValue, bool writeSparsely)
 }
 
 UsdAttribute
-UsdLuxLight::GetDiffuseAttr() const
+UsdLuxLightAPI::GetDiffuseAttr() const
 {
     return GetPrim().GetAttribute(UsdLuxTokens->inputsDiffuse);
 }
 
 UsdAttribute
-UsdLuxLight::CreateDiffuseAttr(VtValue const &defaultValue, bool writeSparsely) const
+UsdLuxLightAPI::CreateDiffuseAttr(VtValue const &defaultValue, bool writeSparsely) const
 {
     return UsdSchemaBase::_CreateAttr(UsdLuxTokens->inputsDiffuse,
                        SdfValueTypeNames->Float,
@@ -136,13 +194,13 @@ UsdLuxLight::CreateDiffuseAttr(VtValue const &defaultValue, bool writeSparsely) 
 }
 
 UsdAttribute
-UsdLuxLight::GetSpecularAttr() const
+UsdLuxLightAPI::GetSpecularAttr() const
 {
     return GetPrim().GetAttribute(UsdLuxTokens->inputsSpecular);
 }
 
 UsdAttribute
-UsdLuxLight::CreateSpecularAttr(VtValue const &defaultValue, bool writeSparsely) const
+UsdLuxLightAPI::CreateSpecularAttr(VtValue const &defaultValue, bool writeSparsely) const
 {
     return UsdSchemaBase::_CreateAttr(UsdLuxTokens->inputsSpecular,
                        SdfValueTypeNames->Float,
@@ -153,13 +211,13 @@ UsdLuxLight::CreateSpecularAttr(VtValue const &defaultValue, bool writeSparsely)
 }
 
 UsdAttribute
-UsdLuxLight::GetNormalizeAttr() const
+UsdLuxLightAPI::GetNormalizeAttr() const
 {
     return GetPrim().GetAttribute(UsdLuxTokens->inputsNormalize);
 }
 
 UsdAttribute
-UsdLuxLight::CreateNormalizeAttr(VtValue const &defaultValue, bool writeSparsely) const
+UsdLuxLightAPI::CreateNormalizeAttr(VtValue const &defaultValue, bool writeSparsely) const
 {
     return UsdSchemaBase::_CreateAttr(UsdLuxTokens->inputsNormalize,
                        SdfValueTypeNames->Bool,
@@ -170,13 +228,13 @@ UsdLuxLight::CreateNormalizeAttr(VtValue const &defaultValue, bool writeSparsely
 }
 
 UsdAttribute
-UsdLuxLight::GetColorAttr() const
+UsdLuxLightAPI::GetColorAttr() const
 {
     return GetPrim().GetAttribute(UsdLuxTokens->inputsColor);
 }
 
 UsdAttribute
-UsdLuxLight::CreateColorAttr(VtValue const &defaultValue, bool writeSparsely) const
+UsdLuxLightAPI::CreateColorAttr(VtValue const &defaultValue, bool writeSparsely) const
 {
     return UsdSchemaBase::_CreateAttr(UsdLuxTokens->inputsColor,
                        SdfValueTypeNames->Color3f,
@@ -187,13 +245,13 @@ UsdLuxLight::CreateColorAttr(VtValue const &defaultValue, bool writeSparsely) co
 }
 
 UsdAttribute
-UsdLuxLight::GetEnableColorTemperatureAttr() const
+UsdLuxLightAPI::GetEnableColorTemperatureAttr() const
 {
     return GetPrim().GetAttribute(UsdLuxTokens->inputsEnableColorTemperature);
 }
 
 UsdAttribute
-UsdLuxLight::CreateEnableColorTemperatureAttr(VtValue const &defaultValue, bool writeSparsely) const
+UsdLuxLightAPI::CreateEnableColorTemperatureAttr(VtValue const &defaultValue, bool writeSparsely) const
 {
     return UsdSchemaBase::_CreateAttr(UsdLuxTokens->inputsEnableColorTemperature,
                        SdfValueTypeNames->Bool,
@@ -204,13 +262,13 @@ UsdLuxLight::CreateEnableColorTemperatureAttr(VtValue const &defaultValue, bool 
 }
 
 UsdAttribute
-UsdLuxLight::GetColorTemperatureAttr() const
+UsdLuxLightAPI::GetColorTemperatureAttr() const
 {
     return GetPrim().GetAttribute(UsdLuxTokens->inputsColorTemperature);
 }
 
 UsdAttribute
-UsdLuxLight::CreateColorTemperatureAttr(VtValue const &defaultValue, bool writeSparsely) const
+UsdLuxLightAPI::CreateColorTemperatureAttr(VtValue const &defaultValue, bool writeSparsely) const
 {
     return UsdSchemaBase::_CreateAttr(UsdLuxTokens->inputsColorTemperature,
                        SdfValueTypeNames->Float,
@@ -221,15 +279,15 @@ UsdLuxLight::CreateColorTemperatureAttr(VtValue const &defaultValue, bool writeS
 }
 
 UsdRelationship
-UsdLuxLight::GetFiltersRel() const
+UsdLuxLightAPI::GetFiltersRel() const
 {
-    return GetPrim().GetRelationship(UsdLuxTokens->filters);
+    return GetPrim().GetRelationship(UsdLuxTokens->lightFilters);
 }
 
 UsdRelationship
-UsdLuxLight::CreateFiltersRel() const
+UsdLuxLightAPI::CreateFiltersRel() const
 {
-    return GetPrim().CreateRelationship(UsdLuxTokens->filters,
+    return GetPrim().CreateRelationship(UsdLuxTokens->lightFilters,
                        /* custom = */ false);
 }
 
@@ -247,11 +305,13 @@ _ConcatenateAttributeNames(const TfTokenVector& left,const TfTokenVector& right)
 
 /*static*/
 const TfTokenVector&
-UsdLuxLight::GetSchemaAttributeNames(bool includeInherited)
+UsdLuxLightAPI::GetSchemaAttributeNames(bool includeInherited)
 {
     static TfTokenVector localNames = {
         UsdLuxTokens->collectionLightLinkIncludeRoot,
         UsdLuxTokens->collectionShadowLinkIncludeRoot,
+        UsdLuxTokens->lightShaderId,
+        UsdLuxTokens->lightMaterialSyncMode,
         UsdLuxTokens->inputsIntensity,
         UsdLuxTokens->inputsExposure,
         UsdLuxTokens->inputsDiffuse,
@@ -263,7 +323,7 @@ UsdLuxLight::GetSchemaAttributeNames(bool includeInherited)
     };
     static TfTokenVector allNames =
         _ConcatenateAttributeNames(
-            UsdGeomXformable::GetSchemaAttributeNames(true),
+            UsdAPISchemaBase::GetSchemaAttributeNames(true),
             localNames);
 
     if (includeInherited)
@@ -283,15 +343,21 @@ PXR_NAMESPACE_CLOSE_SCOPE
 // ===================================================================== //
 // --(BEGIN CUSTOM CODE)--
 
-#include "pxr/usd/usdLux/blackbody.h"
-
 #include "pxr/usd/usdShade/connectableAPI.h"
 #include "pxr/usd/usdShade/connectableAPIBehavior.h"
 
 PXR_NAMESPACE_OPEN_SCOPE
 
-class UsdLuxLight_ConnectableAPIBehavior : public UsdShadeConnectableAPIBehavior
+class UsdLuxLightAPI_ConnectableAPIBehavior : public UsdShadeConnectableAPIBehavior
 {
+public:
+    // By default all UsdLuxLightAPI Connectable Behavior should be
+    // container and not exhibit encapsulation behavior, as we expect lights to
+    // be connected across multiple scopes, hence ignoring encapsulation rules.
+    UsdLuxLightAPI_ConnectableAPIBehavior() : 
+        UsdShadeConnectableAPIBehavior(
+                true /*isContainer*/, false /*requiresEncapsulation*/) {}
+
     bool
     CanConnectInputToSource(const UsdShadeInput &input,
                             const UsdAttribute &source,
@@ -310,115 +376,126 @@ class UsdLuxLight_ConnectableAPIBehavior : public UsdShadeConnectableAPIBehavior
                 ConnectableNodeTypes::DerivedContainerNodes);
     }
 
-    bool 
-    IsContainer() const override
-    {
-        return true;
-    }
-
-    bool
-    RequiresEncapsulation() const override
-    {
-        return false;
-    }
 };
 
 TF_REGISTRY_FUNCTION(UsdShadeConnectableAPI)
 {
-    // UsdLuxLight prims are connectable, with special behavior requiring 
-    // connection source to be encapsulated under the light.
     UsdShadeRegisterConnectableAPIBehavior<
-        UsdLuxLight, UsdLuxLight_ConnectableAPIBehavior>();
+        UsdLuxLightAPI, UsdLuxLightAPI_ConnectableAPIBehavior>();
 }
 
-UsdLuxLight::UsdLuxLight(const UsdShadeConnectableAPI &connectable)
-    : UsdLuxLight(connectable.GetPrim())
+UsdLuxLightAPI::UsdLuxLightAPI(const UsdShadeConnectableAPI &connectable)
+    : UsdLuxLightAPI(connectable.GetPrim())
 {
 }
 
 UsdShadeConnectableAPI 
-UsdLuxLight::ConnectableAPI() const
+UsdLuxLightAPI::ConnectableAPI() const
 {
     return UsdShadeConnectableAPI(GetPrim());
 }
 
 UsdShadeOutput
-UsdLuxLight::CreateOutput(const TfToken& name,
+UsdLuxLightAPI::CreateOutput(const TfToken& name,
                           const SdfValueTypeName& typeName)
 {
     return UsdShadeConnectableAPI(GetPrim()).CreateOutput(name, typeName);
 }
 
 UsdShadeOutput
-UsdLuxLight::GetOutput(const TfToken &name) const
+UsdLuxLightAPI::GetOutput(const TfToken &name) const
 {
     return UsdShadeConnectableAPI(GetPrim()).GetOutput(name);
 }
 
 std::vector<UsdShadeOutput>
-UsdLuxLight::GetOutputs(bool onlyAuthored) const
+UsdLuxLightAPI::GetOutputs(bool onlyAuthored) const
 {
     return UsdShadeConnectableAPI(GetPrim()).GetOutputs(onlyAuthored);
 }
 
 UsdShadeInput
-UsdLuxLight::CreateInput(const TfToken& name,
+UsdLuxLightAPI::CreateInput(const TfToken& name,
                          const SdfValueTypeName& typeName)
 {
     return UsdShadeConnectableAPI(GetPrim()).CreateInput(name, typeName);
 }
 
 UsdShadeInput
-UsdLuxLight::GetInput(const TfToken &name) const
+UsdLuxLightAPI::GetInput(const TfToken &name) const
 {
     return UsdShadeConnectableAPI(GetPrim()).GetInput(name);
 }
 
 std::vector<UsdShadeInput>
-UsdLuxLight::GetInputs(bool onlyAuthored) const
+UsdLuxLightAPI::GetInputs(bool onlyAuthored) const
 {
     return UsdShadeConnectableAPI(GetPrim()).GetInputs(onlyAuthored);
 }
 
-GfVec3f
-UsdLuxLight::ComputeBaseEmission() const
-{
-    GfVec3f e(1.0);
-
-    float intensity = 1.0;
-    GetIntensityAttr().Get(&intensity);
-    e *= intensity;
-
-    float exposure = 0.0;
-    GetExposureAttr().Get(&exposure);
-    e *= exp2(exposure);
-
-    GfVec3f color(1.0);
-    GetColorAttr().Get(&color);
-    e = GfCompMult(e, color);
-
-    bool enableColorTemp = false;
-    GetEnableColorTemperatureAttr().Get(&enableColorTemp);
-    if (enableColorTemp) {
-        float colorTemp = 6500;
-        if (GetColorTemperatureAttr().Get(&colorTemp)) {
-            e = GfCompMult(e, UsdLuxBlackbodyTemperatureAsRgb(colorTemp));
-        }
-    }
-
-    return e;
-}
-
 UsdCollectionAPI
-UsdLuxLight::GetLightLinkCollectionAPI() const
+UsdLuxLightAPI::GetLightLinkCollectionAPI() const
 {
     return UsdCollectionAPI(GetPrim(), UsdLuxTokens->lightLink);
 }
 
 UsdCollectionAPI
-UsdLuxLight::GetShadowLinkCollectionAPI() const
+UsdLuxLightAPI::GetShadowLinkCollectionAPI() const
 {
     return UsdCollectionAPI(GetPrim(), UsdLuxTokens->shadowLink);
+}
+
+static TfToken 
+_GetShaderIdAttrName(const TfToken &renderContext)
+{
+    if (renderContext.IsEmpty()) {
+        return UsdLuxTokens->lightShaderId;
+    }
+    return TfToken(
+        SdfPath::JoinIdentifier(renderContext, UsdLuxTokens->lightShaderId));
+}
+
+UsdAttribute 
+UsdLuxLightAPI::GetShaderIdAttrForRenderContext(
+    const TfToken &renderContext) const
+{
+    return GetPrim().GetAttribute(_GetShaderIdAttrName(renderContext));
+}
+
+UsdAttribute 
+UsdLuxLightAPI::CreateShaderIdAttrForRenderContext(
+    const TfToken &renderContext, 
+    VtValue const &defaultValue, 
+    bool writeSparsely) const
+{
+    return UsdSchemaBase::_CreateAttr(_GetShaderIdAttrName(renderContext),
+                       SdfValueTypeNames->Token,
+                       /* custom = */ false,
+                       SdfVariabilityUniform,
+                       defaultValue,
+                       writeSparsely);
+}
+
+TfToken 
+UsdLuxLightAPI::GetShaderId(const TfTokenVector &renderContexts) const
+{
+    TfToken shaderId;
+    // The passed in render contexts are in priority order so return the shader
+    // ID from the first render context specific shaderId attribute that has a
+    // a non-empty value.
+    for (const TfToken &renderContext : renderContexts) {
+        if (UsdAttribute shaderIdAttr = 
+                GetShaderIdAttrForRenderContext(renderContext)) {
+            shaderIdAttr.Get(&shaderId);
+            if (!shaderId.IsEmpty()) {
+                return shaderId;
+            }
+        }
+    }
+    // Return the default shaderId attributes values if we couldn't get a value
+    // for any of the render contexts.
+    GetShaderIdAttr().Get(&shaderId);
+    return shaderId;
 }
 
 PXR_NAMESPACE_CLOSE_SCOPE

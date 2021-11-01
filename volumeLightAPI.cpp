@@ -21,9 +21,10 @@
 // KIND, either express or implied. See the Apache License for the specific
 // language governing permissions and limitations under the Apache License.
 //
-#include "pxr/usd/usdLux/lightPortal.h"
+#include "pxr/usd/usdLux/volumeLightAPI.h"
 #include "pxr/usd/usd/schemaRegistry.h"
 #include "pxr/usd/usd/typed.h"
+#include "pxr/usd/usd/tokens.h"
 
 #include "pxr/usd/sdf/types.h"
 #include "pxr/usd/sdf/assetPath.h"
@@ -33,64 +34,68 @@ PXR_NAMESPACE_OPEN_SCOPE
 // Register the schema with the TfType system.
 TF_REGISTRY_FUNCTION(TfType)
 {
-    TfType::Define<UsdLuxLightPortal,
-        TfType::Bases< UsdLuxPortalLight > >();
+    TfType::Define<UsdLuxVolumeLightAPI,
+        TfType::Bases< UsdAPISchemaBase > >();
     
-    // Register the usd prim typename as an alias under UsdSchemaBase. This
-    // enables one to call
-    // TfType::Find<UsdSchemaBase>().FindDerivedByName("LightPortal")
-    // to find TfType<UsdLuxLightPortal>, which is how IsA queries are
-    // answered.
-    TfType::AddAlias<UsdSchemaBase, UsdLuxLightPortal>("LightPortal");
 }
 
+TF_DEFINE_PRIVATE_TOKENS(
+    _schemaTokens,
+    (VolumeLightAPI)
+);
+
 /* virtual */
-UsdLuxLightPortal::~UsdLuxLightPortal()
+UsdLuxVolumeLightAPI::~UsdLuxVolumeLightAPI()
 {
 }
 
 /* static */
-UsdLuxLightPortal
-UsdLuxLightPortal::Get(const UsdStagePtr &stage, const SdfPath &path)
+UsdLuxVolumeLightAPI
+UsdLuxVolumeLightAPI::Get(const UsdStagePtr &stage, const SdfPath &path)
 {
     if (!stage) {
         TF_CODING_ERROR("Invalid stage");
-        return UsdLuxLightPortal();
+        return UsdLuxVolumeLightAPI();
     }
-    return UsdLuxLightPortal(stage->GetPrimAtPath(path));
+    return UsdLuxVolumeLightAPI(stage->GetPrimAtPath(path));
+}
+
+
+/* virtual */
+UsdSchemaKind UsdLuxVolumeLightAPI::_GetSchemaKind() const
+{
+    return UsdLuxVolumeLightAPI::schemaKind;
 }
 
 /* static */
-UsdLuxLightPortal
-UsdLuxLightPortal::Define(
-    const UsdStagePtr &stage, const SdfPath &path)
+bool
+UsdLuxVolumeLightAPI::CanApply(
+    const UsdPrim &prim, std::string *whyNot)
 {
-    static TfToken usdPrimTypeName("LightPortal");
-    if (!stage) {
-        TF_CODING_ERROR("Invalid stage");
-        return UsdLuxLightPortal();
-    }
-    return UsdLuxLightPortal(
-        stage->DefinePrim(path, usdPrimTypeName));
+    return prim.CanApplyAPI<UsdLuxVolumeLightAPI>(whyNot);
 }
 
-/* virtual */
-UsdSchemaKind UsdLuxLightPortal::_GetSchemaKind() const
+/* static */
+UsdLuxVolumeLightAPI
+UsdLuxVolumeLightAPI::Apply(const UsdPrim &prim)
 {
-    return UsdLuxLightPortal::schemaKind;
+    if (prim.ApplyAPI<UsdLuxVolumeLightAPI>()) {
+        return UsdLuxVolumeLightAPI(prim);
+    }
+    return UsdLuxVolumeLightAPI();
 }
 
 /* static */
 const TfType &
-UsdLuxLightPortal::_GetStaticTfType()
+UsdLuxVolumeLightAPI::_GetStaticTfType()
 {
-    static TfType tfType = TfType::Find<UsdLuxLightPortal>();
+    static TfType tfType = TfType::Find<UsdLuxVolumeLightAPI>();
     return tfType;
 }
 
 /* static */
 bool 
-UsdLuxLightPortal::_IsTypedSchema()
+UsdLuxVolumeLightAPI::_IsTypedSchema()
 {
     static bool isTyped = _GetStaticTfType().IsA<UsdTyped>();
     return isTyped;
@@ -98,18 +103,35 @@ UsdLuxLightPortal::_IsTypedSchema()
 
 /* virtual */
 const TfType &
-UsdLuxLightPortal::_GetTfType() const
+UsdLuxVolumeLightAPI::_GetTfType() const
 {
     return _GetStaticTfType();
 }
 
+namespace {
+static inline TfTokenVector
+_ConcatenateAttributeNames(const TfTokenVector& left,const TfTokenVector& right)
+{
+    TfTokenVector result;
+    result.reserve(left.size() + right.size());
+    result.insert(result.end(), left.begin(), left.end());
+    result.insert(result.end(), right.begin(), right.end());
+    return result;
+}
+}
+
 /*static*/
 const TfTokenVector&
-UsdLuxLightPortal::GetSchemaAttributeNames(bool includeInherited)
+UsdLuxVolumeLightAPI::GetSchemaAttributeNames(bool includeInherited)
 {
-    static TfTokenVector localNames;
+    static TfTokenVector localNames = {
+        UsdLuxTokens->lightShaderId,
+        UsdLuxTokens->lightMaterialSyncMode,
+    };
     static TfTokenVector allNames =
-        UsdLuxPortalLight::GetSchemaAttributeNames(true);
+        _ConcatenateAttributeNames(
+            UsdAPISchemaBase::GetSchemaAttributeNames(true),
+            localNames);
 
     if (includeInherited)
         return allNames;

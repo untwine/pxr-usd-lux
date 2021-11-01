@@ -21,12 +21,13 @@
 // KIND, either express or implied. See the Apache License for the specific
 // language governing permissions and limitations under the Apache License.
 //
-#include "pxr/usd/usdLux/lightPortal.h"
+#include "pxr/usd/usdLux/volumeLightAPI.h"
 #include "pxr/usd/usd/schemaBase.h"
 
 #include "pxr/usd/sdf/primSpec.h"
 
 #include "pxr/usd/usd/pyConversions.h"
+#include "pxr/base/tf/pyAnnotatedBoolResult.h"
 #include "pxr/base/tf/pyContainerConversions.h"
 #include "pxr/base/tf/pyResultConversions.h"
 #include "pxr/base/tf/pyUtils.h"
@@ -50,22 +51,40 @@ WRAP_CUSTOM;
 
 
 static std::string
-_Repr(const UsdLuxLightPortal &self)
+_Repr(const UsdLuxVolumeLightAPI &self)
 {
     std::string primRepr = TfPyRepr(self.GetPrim());
     return TfStringPrintf(
-        "UsdLux.LightPortal(%s)",
+        "UsdLux.VolumeLightAPI(%s)",
         primRepr.c_str());
+}
+
+struct UsdLuxVolumeLightAPI_CanApplyResult : 
+    public TfPyAnnotatedBoolResult<std::string>
+{
+    UsdLuxVolumeLightAPI_CanApplyResult(bool val, std::string const &msg) :
+        TfPyAnnotatedBoolResult<std::string>(val, msg) {}
+};
+
+static UsdLuxVolumeLightAPI_CanApplyResult
+_WrapCanApply(const UsdPrim& prim)
+{
+    std::string whyNot;
+    bool result = UsdLuxVolumeLightAPI::CanApply(prim, &whyNot);
+    return UsdLuxVolumeLightAPI_CanApplyResult(result, whyNot);
 }
 
 } // anonymous namespace
 
-void wrapUsdLuxLightPortal()
+void wrapUsdLuxVolumeLightAPI()
 {
-    typedef UsdLuxLightPortal This;
+    typedef UsdLuxVolumeLightAPI This;
 
-    class_<This, bases<UsdLuxPortalLight> >
-        cls("LightPortal");
+    UsdLuxVolumeLightAPI_CanApplyResult::Wrap<UsdLuxVolumeLightAPI_CanApplyResult>(
+        "_CanApplyResult", "whyNot");
+
+    class_<This, bases<UsdAPISchemaBase> >
+        cls("VolumeLightAPI");
 
     cls
         .def(init<UsdPrim>(arg("prim")))
@@ -75,8 +94,11 @@ void wrapUsdLuxLightPortal()
         .def("Get", &This::Get, (arg("stage"), arg("path")))
         .staticmethod("Get")
 
-        .def("Define", &This::Define, (arg("stage"), arg("path")))
-        .staticmethod("Define")
+        .def("CanApply", &_WrapCanApply, (arg("prim")))
+        .staticmethod("CanApply")
+
+        .def("Apply", &This::Apply, (arg("prim")))
+        .staticmethod("Apply")
 
         .def("GetSchemaAttributeNames",
              &This::GetSchemaAttributeNames,
